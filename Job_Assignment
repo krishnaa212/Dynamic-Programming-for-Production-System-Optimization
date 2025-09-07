@@ -1,0 +1,47 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+const int N = 3; // number of workers/jobs
+
+int findMinCostRecursive(int costMatrix[N][N], int workerIndex,
+                         int jobMask, vector<vector<int>>& memo) {
+    // Base case: all workers have been assigned
+    if (workerIndex == N) {
+        return 0;
+    }
+
+    // If already computed
+    if (memo[workerIndex][jobMask] != -1) {
+        return memo[workerIndex][jobMask];
+    }
+
+    int minCost = INT_MAX;
+
+    // Try assigning each job to the current worker
+    for (int jobIndex = 0; jobIndex < N; jobIndex++) {
+        if (!(jobMask & (1 << jobIndex))) { // if job not assigned yet
+            int cost = costMatrix[workerIndex][jobIndex]
+                       + findMinCostRecursive(costMatrix, workerIndex + 1,
+                                              jobMask | (1 << jobIndex), memo);
+
+            minCost = min(minCost, cost);
+        }
+    }
+
+    return memo[workerIndex][jobMask] = minCost;
+}
+
+int main() {
+    int costMatrix[N][N] = {
+        {9, 2, 7},
+        {6, 4, 3},
+        {5, 8, 1}
+    };
+
+    int totalStates = 1 << N; // all possible job masks
+    vector<vector<int>> memo(N, vector<int>(totalStates, -1));
+
+    int result = findMinCostRecursive(costMatrix, 0, 0, memo);
+    cout << "Minimum Cost: " << result << endl;
+    return 0;
+}
